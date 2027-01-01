@@ -5,6 +5,8 @@ VOLUME ?= $(NAME)-home
 ENV_FILE ?= .env.$(NAME)
 DOMAIN ?= test
 SSH_HOST ?= $(NAME).$(DOMAIN)
+CPUS ?=
+MEMORY ?=
 RUN_ARGS ?=
 
 .DEFAULT_GOAL := help
@@ -13,7 +15,7 @@ RUN_ARGS ?=
 
 help:
 	@printf '%s\n' 'make build | rebuild | network | volume | create | start | stop | remove | logs | shell | admin | ssh | list' \
-	    'Overrides: NAME, IMAGE, NETWORK, VOLUME, ENV_FILE, DOMAIN, SSH_HOST, RUN_ARGS' \
+	    'Overrides: NAME, IMAGE, NETWORK, VOLUME, ENV_FILE, DOMAIN, SSH_HOST, CPUS, MEMORY, RUN_ARGS' \
 	    'Example: make create NAME=work-tinkrbx'
 
 build:
@@ -35,6 +37,8 @@ create: network volume
 	    --network "$(NETWORK)" \
 	    $(if $(wildcard $(ENV_FILE)),--env-file "$(ENV_FILE)") \
 	    --volume "$(VOLUME):/home" \
+	    $(if $(strip $(CPUS)),--cpus "$(CPUS)") \
+	    $(if $(strip $(MEMORY)),--memory "$(MEMORY)") \
 	    $(RUN_ARGS) \
 	    "$(IMAGE)"
 
