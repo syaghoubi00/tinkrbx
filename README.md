@@ -130,6 +130,36 @@ make create NAME=work-tinkrbx CPUS=4 MEMORY=8G
 
 Unset or empty values leave the corresponding runtime default unchanged. `RUN_ARGS` still accepts additional runtime flags, including resource flags when the corresponding Make variable is unset. CPU and memory settings apply at creation; to change an existing instance, stop and remove it, then recreate it with the desired values and the same home volume and network.
 
+
+Unset or empty values preserve the runtime defaults. `RUN_ARGS` accepts additional runtime flags, including resource flags when the corresponding Make variable is unset.
+
+For example, to publish a port to `localhost`, 
+
+```sh
+make create NAME=work-tinkrbx \
+  RUN_ARGS="-p 5173:5173 -p 8080:8080"
+```
+
+> [!TIP]
+> Ports do not need to be published to access a container, just to bind to localhost. Services can be accessed at `CONTAINER_IP:PORT` (or `CONTAINER_NAME:PORT` if dns is configured).
+
+CPU and memory allocations are set at creation. To change an existing instance's resources, stop and remove the container, then recreate it using the same home volume and network.
+
+Apple Container's global runtime defaults can be configured in ~/.config/container/config.toml:
+
+```toml
+[container]
+cpus = 8
+memory = "8g"
+```
+
+> [!NOTE]
+> Changes to Apple Container's configuration require restarting the container system:
+>
+> `container system stop && container system start`
+>
+> **Previously running containers must be restarted manually.**
+
 Configuration is per instance by default; use `ENV_FILE=.env.shared` to explicitly share it. There is no automatic shared-file fallback; all `.env.*` files except the example are ignored by Git. Use distinct home volumes for every simultaneously running tinkrbx.
 
 ### Manual run
