@@ -118,7 +118,17 @@ make remove NAME=personal-tinkrbx
 | `ENV_FILE` | `.env.$(NAME)` |
 | `DOMAIN` | `test` |
 | `SSH_HOST` | `$(NAME).$(DOMAIN)` |
+| `CPUS` | Empty; use the runtime's default CPU count |
+| `MEMORY` | Empty; use the runtime's default memory allocation |
 | `RUN_ARGS` | Empty; optional extra runtime flags |
+
+To select resources when creating a tinkrbx, set either or both Make variables:
+
+```sh
+make create NAME=work-tinkrbx CPUS=4 MEMORY=8G
+```
+
+Unset or empty values leave the corresponding runtime default unchanged. `RUN_ARGS` still accepts additional runtime flags, including resource flags when the corresponding Make variable is unset. CPU and memory settings apply at creation; to change an existing instance, stop and remove it, then recreate it with the desired values and the same home volume and network.
 
 Configuration is per instance by default; use `ENV_FILE=.env.shared` to explicitly share it. There is no automatic shared-file fallback; all `.env.*` files except the example are ignored by Git. Use distinct home volumes for every simultaneously running tinkrbx.
 
